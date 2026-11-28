@@ -7,7 +7,7 @@ usage() {
 Usage: bash install.sh [--agent TOOL] [--dest DIRECTORY] [--force] [SKILL ...]
 
 Install all skills, or only the named skills, plus tool-specific agents/hooks.
-  --agent TOOL      codex (default), claude, opencode, qwen, or all.
+  --agent TOOL      codex (default), claude, opencode, qwen, hermes, or all.
                     Repeat this option to select multiple tools.
   --dest DIRECTORY  Custom skills directory for one tool; agents/hooks are siblings.
   --force           Replace existing skills and conflicting agent/hook files.
@@ -27,8 +27,8 @@ while [ "$#" -gt 0 ]; do
         --agent)
             [ "$#" -ge 2 ] && [ -n "$2" ] || die '--agent requires a tool name.'
             case "$2" in
-                codex|claude|opencode|qwen) tools+=("$2") ;;
-                all) tools+=(codex claude opencode qwen) ;;
+                codex|claude|opencode|qwen|hermes) tools+=("$2") ;;
+                all) tools+=(codex claude opencode qwen hermes) ;;
                 *) die "Unknown tool: $2" ;;
             esac
             shift 2 ;;
@@ -119,6 +119,9 @@ for tool in "${tools[@]}"; do
         qwen)
             config_root="${HOME:?HOME must be set}/.qwen"
             skills_destination="$config_root/skills" ;;
+        hermes)
+            config_root="${HERMES_HOME:-${HOME:?HOME must be set}/.hermes}"
+            skills_destination="$config_root/skills" ;;
     esac
     if [ -n "$destination" ]; then
         skills_destination="$destination"
@@ -132,6 +135,7 @@ for tool in "${tools[@]}"; do
     for skill in "${skills[@]}"; do
         install_item "$source_root/$skill" "$skills_destination/$skill"
     done
+    [ "$tool" != hermes ] || continue
     install_assets "$repository/agents/$tool" "$config_root/agents"
     install_assets "$repository/hooks/$tool" "$config_root/hooks"
 done

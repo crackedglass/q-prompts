@@ -1,7 +1,7 @@
 # q-prompts
 
 A store of reusable skills, agent definitions, and hook assets for **Codex,
-Claude Code, OpenCode, and Qwen Code**.
+Claude Code, OpenCode, Qwen Code, and Hermes Agent**.
 
 ## Store layout
 
@@ -13,7 +13,7 @@ hooks/{codex,claude,opencode,qwen}/
 
 Skills are shared across tools, and installers copy each complete skill directory,
 including references and assets. `agents/` and `hooks/` reserve separate folders
-for each tool's native formats. They currently contain only `.gitkeep`
+for tool-specific formats. They currently contain only `.gitkeep`
 placeholders; installers create their destination folders but do not copy the
 placeholders. Add agent definitions and hook files under the appropriate tool.
 
@@ -23,7 +23,7 @@ Download or clone this repository, then run the installer from your local copy.
 No administrator privileges or additional packages are required.
 
 Choose a tool with `--agent` (Bash) or `-Agent` (PowerShell). The default is
-`codex`; choose `all` to install for all four tools.
+`codex`. Choose `all` to install for all five tools.
 
 ### Default destinations
 
@@ -33,11 +33,14 @@ Choose a tool with `--agent` (Bash) or `-Agent` (PowerShell). The default is
 | `claude` | `~/.claude/skills` | `~/.claude/agents` | `~/.claude/hooks` |
 | `opencode` | `~/.config/opencode/skills` | `~/.config/opencode/agents` | `~/.config/opencode/hooks` |
 | `qwen` | `~/.qwen/skills` | `~/.qwen/agents` | `~/.qwen/hooks` |
+| `hermes` | `~/.hermes/skills` | — | — |
 
 `~` means your home directory on Linux/macOS and `$HOME` in Windows PowerShell.
 `CODEX_HOME` overrides Codex's agent/hook root, `CLAUDE_CONFIG_DIR` overrides
-Claude's root, and `XDG_CONFIG_HOME` overrides OpenCode's `.config` root.
+Claude's root, `XDG_CONFIG_HOME` overrides OpenCode's `.config` root, and
+`HERMES_HOME` overrides Hermes Agent's root.
 Codex skills continue to use `~/.agents/skills` when `CODEX_HOME` is set.
+The Hermes target installs skills only.
 
 The skills and agent locations follow the official documentation for
 [Codex skills](https://learn.chatgpt.com/docs/build-skills),
@@ -46,8 +49,9 @@ The skills and agent locations follow the official documentation for
 [Claude agents](https://code.claude.com/docs/en/sub-agents),
 [OpenCode skills](https://opencode.ai/docs/skills/),
 [OpenCode agents](https://opencode.ai/docs/agents/),
-[Qwen skills](https://qwenlm.github.io/qwen-code-docs/en/users/features/skills/), and
-[Qwen agents](https://qwenlm.github.io/qwen-code-docs/en/users/features/sub-agents/).
+[Qwen skills](https://qwenlm.github.io/qwen-code-docs/en/users/features/skills/),
+[Qwen agents](https://qwenlm.github.io/qwen-code-docs/en/users/features/sub-agents/), and
+[Hermes Agent skills](https://hermes-agent.nousresearch.com/docs/user-guide/features/skills/).
 Agent definitions must use the selected tool's supported format and may require
 additional configuration, depending on the tool/version.
 
@@ -59,10 +63,11 @@ Requires Bash 3.2 or newer, available by default on macOS and many Linux systems
 # Install all skills and any reserved assets for Codex (the default).
 bash ./install.sh
 
-# Choose a tool, or install for all four.
+# Choose a tool, or install for all five.
 bash ./install.sh --agent claude
 bash ./install.sh --agent opencode
 bash ./install.sh --agent qwen
+bash ./install.sh --agent hermes
 bash ./install.sh --agent all
 
 # Choose multiple tools and selected skills.
@@ -85,10 +90,11 @@ Run in Windows PowerShell 5.1 or PowerShell 7+:
 # Install for Codex (the default).
 .\install.ps1
 
-# Choose a tool, or install for all four.
+# Choose a tool, or install for all five.
 .\install.ps1 -Agent claude
 .\install.ps1 -Agent opencode
 .\install.ps1 -Agent qwen
+.\install.ps1 -Agent hermes
 .\install.ps1 -Agent all
 
 # Choose multiple tools and selected skills.

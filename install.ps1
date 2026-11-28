@@ -1,7 +1,7 @@
 # Install skills, agent definitions, and hook assets (PowerShell 5.1+).
 [CmdletBinding()]
 param(
-    [ValidateSet('codex', 'claude', 'opencode', 'qwen', 'all')]
+    [ValidateSet('codex', 'claude', 'opencode', 'qwen', 'hermes', 'all')]
     [string[]]$Agent = @('codex'),
     [string]$Destination,
     [string[]]$Skill = @(),
@@ -14,7 +14,7 @@ $separator = [System.IO.Path]::DirectorySeparatorChar
 $comparison = [System.StringComparison]::OrdinalIgnoreCase
 $repository = [System.IO.Path]::GetFullPath($PSScriptRoot).TrimEnd('\', '/')
 $selectedAgents = @($Agent | ForEach-Object {
-    if ($_ -eq 'all') { 'codex'; 'claude'; 'opencode'; 'qwen' } else { $_ }
+    if ($_ -eq 'all') { 'codex'; 'claude'; 'opencode'; 'qwen'; 'hermes' } else { $_ }
 } | Select-Object -Unique)
 if ($selectedAgents.Count -eq 0) { throw 'Select at least one agent.' }
 $customDestination = $PSBoundParameters.ContainsKey('Destination')
@@ -111,6 +111,10 @@ foreach ($tool in $selectedAgents) {
             $configRoot = Join-Path $HOME '.qwen'
             $skillsDestination = Join-Path $configRoot 'skills'
         }
+        hermes {
+            $configRoot = if ($env:HERMES_HOME) { $env:HERMES_HOME } else { Join-Path $HOME '.hermes' }
+            $skillsDestination = Join-Path $configRoot 'skills'
+        }
     }
     if ($customDestination) { $skillsDestination = $Destination }
     Write-Host "Installing for $tool"
@@ -119,6 +123,7 @@ foreach ($tool in $selectedAgents) {
     foreach ($name in $Skill) {
         Install-StoreItem (Join-Path $sourceRoot $name) (Join-Path $skillsDestination $name)
     }
+    if ($tool -eq 'hermes') { continue }
     Install-Assets (Join-Path $PSScriptRoot "agents/$tool") (Join-Path $configRoot 'agents')
     Install-Assets (Join-Path $PSScriptRoot "hooks/$tool") (Join-Path $configRoot 'hooks')
 }
